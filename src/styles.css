@@ -402,3 +402,55 @@ h1, h2, h3.font-display { font-family: Georgia, serif; letter-spacing: -.025em; 
 .coast-plan { position:absolute; top:1rem; right:1rem; background:white; color:var(--primary); padding:.65rem 1rem; border-radius:.5rem; font-weight:bold; }
 :focus-visible { outline:3px solid currentColor; outline-offset:3px; }
 @media(max-width:780px) { .coast-hero { grid-template-columns:1fr; padding:6.3rem 1rem 2rem; gap:1.5rem; } .coast-gallery img { aspect-ratio:1.9; } }
+/* Coastal night photography and luminous accents carry through every route. */
+:root {
+  --navy-deep: oklch(.205 .045 244);
+  --navy-soft: oklch(.32 .065 238);
+  --primary: oklch(.32 .075 235);
+  --gold: oklch(.89 .147 115);
+  --background: oklch(.985 .006 210);
+  --secondary: oklch(.951 .018 211);
+  --border: oklch(.87 .025 216);
+}
+header { background: color-mix(in oklab,var(--navy-deep) 94%,transparent); backdrop-filter:blur(18px); }
+main h1, main h2, main h3.font-display { font-family:"Sora",system-ui,sans-serif; letter-spacing:-.045em; text-wrap:balance; }
+.coast-hero { position:relative; isolation:isolate; overflow:hidden; background:var(--navy-deep); color:white; max-width:none; min-height:clamp(34rem,78svh,54rem); padding:clamp(8rem,12vw,11rem) max(6vw,calc((100vw - 76rem)/2)) 6rem; grid-template-columns:minmax(0,43rem); }
+.coast-gallery { position:absolute; inset:0; z-index:-1; border-radius:0; }
+.coast-gallery picture, .coast-gallery img { display:block; height:100%; width:100%; object-fit:cover; }
+.coast-gallery::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg,rgba(6,24,38,.98),rgba(6,24,38,.82) 36%,rgba(6,24,38,.13) 82%),linear-gradient(0deg,rgba(6,24,38,.85),transparent 38%); }
+.coast-intro { pointer-events:none; }
+.coast-intro a { pointer-events:auto; }
+.coast-intro h1 { color:white; font-weight:750; font-size:clamp(3rem,6vw,6.4rem); letter-spacing:-.065em; }
+.coast-intro em { font-family:Georgia,serif; color:var(--gold); letter-spacing:-.055em; }
+.coast-label,.coast-intro ul { color:var(--gold); }
+.coast-intro ul { border-color:rgba(255,255,255,.3); width:fit-content; }
+.coast-intro > p:not(.coast-label) { color:white; }
+.coast-actions a { color:white; border-color:rgba(255,255,255,.65); border-radius:3rem; }
+.coast-actions a:first-child { background:var(--gold); color:var(--navy-deep); border-color:transparent; }
+.coast-caption,.coast-plan { z-index:1; }
+.coast-caption { position:absolute; right:4vw; bottom:2rem; gap:2rem; background:rgba(9,30,45,.78); backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,.28); border-radius:1rem; }
+.coast-plan { top:auto; right:4vw; bottom:9.5rem; }
+main section.bg-navy-deep,footer { background-image:radial-gradient(ellipse at 95% 5%,oklch(.43 .085 216 / .64),transparent 60%),repeating-linear-gradient(135deg,transparent 0 26px,oklch(.96 .05 210 / .035) 27px 28px); }
+main article.bg-card,main .card-elevate { border-radius:1.4rem; box-shadow:0 12px 38px -22px oklch(.25 .07 234 / .42); }
+main table thead { background:var(--primary); color:white; }
+main table tbody tr:nth-child(even) { background:var(--secondary); }
+main input:focus-visible,main select:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+@media(min-width:781px) and (max-width:1150px) { .coast-hero { padding-bottom:11rem; } }
+@media(max-width:780px) {
+  .coast-hero { display:flex; align-items:stretch; flex-direction:column; padding:0; gap:0; }
+  .coast-gallery { position:relative; order:-1; inset:auto; height:clamp(18rem,42svh,26rem); z-index:auto; }
+  .coast-gallery::after { background:linear-gradient(0deg,var(--navy-deep),transparent 55%); }
+  .coast-caption { inset:auto 1rem .5rem; padding:.75rem 1rem; }
+  .coast-plan { top:5.4rem; bottom:auto; }
+  .coast-intro { padding:1.2rem 1.25rem 2rem; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  main { animation:coast-enter .42s ease-out both; }
+  .coast-gallery picture { animation:coast-pan 12s ease-out both; }
+  @keyframes coast-enter { from { opacity:.75; translate:0 5px; } to { opacity:1; translate:0 0; } }
+  @keyframes coast-pan { from { transform:scale(1.045); } to { transform:scale(1); } }
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  main article.bg-card { transition:transform .28s,box-shadow .28s; }
+  main article.bg-card:hover { transform:translateY(-4px); box-shadow:0 22px 48px -22px oklch(.24 .08 220 / .45); }
+}
