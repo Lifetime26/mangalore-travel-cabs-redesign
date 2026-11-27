@@ -82,7 +82,7 @@ function Index() {
   );
 }
 
-const SLIDE_MS = 4000;
+
 
 type Slide = { img: string; thumb: string; place: string; sub: string; pos?: string; imgMobile?: string };
 const slides: Slide[] = [
@@ -104,206 +104,35 @@ const wrap = (i: number, n: number) => ((i % n) + n) % n;
 
 function Hero() {
   const [active, setActive] = useState(0);
-  const [outgoing, setOutgoing] = useState<Slide | null>(null);
-  const [paused, setPaused] = useState(false);
-  const touchX = useRef<number | null>(null);
-  const strip = useRef<HTMLUListElement>(null);
-  const n = slides.length;
-  const s = slides[active] as Slide;
-  // Phones show one photo at a time, so keep the last one behind it for a soft cross-fade
-  const go = (i: number) => {
-    setOutgoing(s);
-    setActive(wrap(i, n));
+  const s = slides[active];
+  const change = (step: number) => setActive(i => wrap(i + step, slides.length));
+  const plan = () => {
+    window.dispatchEvent(new CustomEvent("plan-trip", { detail: s.place }));
+    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
   };
-
-  useEffect(() => {
-    if (paused) return;
-    const t = setTimeout(() => {
-      setOutgoing(slides[active] as Slide);
-      setActive((a) => wrap(a + 1, n));
-    }, SLIDE_MS);
-    return () => clearTimeout(t);
-  }, [active, paused, n]);
-
-  useEffect(() => {
-    const ul = strip.current;
-    const li = ul?.children[active] as HTMLElement | undefined;
-    if (ul && li) ul.scrollTo({ left: li.offsetLeft - 8, behavior: "smooth" });
-  }, [active]);
-
   return (
-    <section
-      id="home"
-      aria-roledescription="carousel"
-      aria-label="Popular trips from Mangalore"
-      className="relative isolate flex min-h-[100svh] flex-col overflow-clip bg-navy-deep text-primary-foreground max-sm:min-h-[100dvh]"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false); }}
-      onTouchStart={(e) => { touchX.current = e.touches[0]?.clientX ?? null; setPaused(true); }}
-      onTouchEnd={(e) => {
-        const start = touchX.current;
-        touchX.current = null;
-        setPaused(false);
-        if (start === null) return;
-        const dx = (e.changedTouches[0]?.clientX ?? start) - start;
-        if (Math.abs(dx) > 50) go(active + (dx < 0 ? 1 : -1));
-      }}
-    >
-      {slides.map((sl, i) => (
-        <div
-          key={sl.place}
-          className={`absolute inset-0 -z-20 transition-opacity duration-[1400ms] ease-out max-sm:hidden ${i === active ? "opacity-100" : "opacity-0"}`}
-        >
-          <picture className="absolute inset-0 block">
-            <img
-              src={sl.img}
-              alt=""
-              aria-hidden
-              width={1920}
-              height={1040}
-              loading={i === 0 ? "eager" : "lazy"}
-              className={`h-full w-full object-cover object-center ${sl.pos ?? ""} ${i === active ? "animate-[hero-drift_9s_ease-out_forwards]" : ""}`}
-            />
-          </picture>
+    <section id="home" className="coast-hero">
+      <div className="coast-intro">
+        <p className="coast-label">{BRAND}</p>
+        <h1>Your Ride Across <em>Coastal Karnataka</em></h1>
+        <p>Local taxis, airport transfers, outstation trips and temple tours — clean AC cars, local drivers, clear prices on WhatsApp.</p>
+        <div className="coast-actions">
+          <a href={wa(`Hi ${BRAND}, I'd like to book a cab.`)} {...ext}><MessageCircle size={18}/> Book a Cab</a>
+          <Link to="/packages">Explore Packages</Link>
         </div>
-      ))}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-deep/95 via-navy-deep/60 to-navy-deep/40 max-sm:hidden lg:bg-gradient-to-r lg:from-navy-deep/90 lg:via-navy-deep/55 lg:to-navy-deep/15" />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-navy-deep/80 to-transparent max-sm:hidden" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <span className="aurora -left-24 top-10 h-72 w-72 bg-gold/30" />
-        <span className="aurora -right-20 bottom-16 h-80 w-80 bg-sky-400/25 [animation-delay:-8s]" />
+        <ul>{["24/7 Service", "Airport Transfers", "Local Drivers", "No Hidden Charges"].map(t => <li key={t}>{t}</li>)}</ul>
       </div>
-
-      {/* Phones: the trip photo leads, the place name sits on its lower edge, and the copy follows below */}
-      <div className="sm:hidden">
-        <div className="relative mt-[76px] aspect-[4/3] max-h-[42svh] overflow-hidden bg-navy-deep">
-          {outgoing && (
-            <img key={outgoing.place} src={outgoing.img} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center" />
-          )}
-          <img
-            key={s.place}
-            src={s.img}
-            alt=""
-            aria-hidden
-            className="relative z-10 block h-full w-full object-cover object-center animate-in fade-in duration-700"
-          />
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-20 h-12 bg-gradient-to-b from-navy-deep/70 to-transparent" />
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 bg-gradient-to-t from-navy-deep via-navy-deep/60 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-3 px-5 pb-2">
-            <p className="min-w-0 truncate font-display text-lg font-bold leading-tight drop-shadow">
-              <MapPin className="mr-1 inline h-3.5 w-3.5 -translate-y-px text-gold" />
-              {s.place} <span className="font-sans text-[11px] font-medium text-primary-foreground/75">{s.sub}</span>
-            </p>
-            <span className="shrink-0 rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-bold tabular-nums text-gold ring-1 ring-gold/40">
-              {String(active + 1).padStart(2, "0")}/{String(n).padStart(2, "0")}
-            </span>
-          </div>
+      <div className="coast-gallery">
+        <picture><source media="(max-width: 640px)" srcSet={s.imgMobile || s.img}/><img src={s.img} alt={s.place} fetchPriority="high"/></picture>
+        <div className="coast-caption">
+          <div><small>Now showing · {active + 1} / {slides.length}</small><h2>{s.place}</h2><span>{s.sub}</span></div>
+          <div><button onClick={() => change(-1)} aria-label="Previous destination">‹</button><button onClick={() => change(1)} aria-label="Next destination">›</button></div>
         </div>
-        <div className="px-5 pt-2.5">
-          <div role="tablist" aria-label="Choose trip" className="flex items-stretch gap-1">
-            {slides.map((sl, i) => {
-              const on = i === active;
-              return (
-                <button key={sl.place} type="button" role="tab" aria-selected={on} aria-label={`Show ${sl.place}`} onClick={() => go(i)} className="group flex-1 py-2">
-                  <span className="block h-1.5 overflow-hidden rounded-full bg-primary-foreground/20 transition-colors group-hover:bg-primary-foreground/40">
-                    <span
-                      className={`block h-full origin-left rounded-full bg-gold ${on ? "" : i < active ? "scale-x-100" : "scale-x-0"}`}
-                      style={on ? { animation: `hero-progress ${SLIDE_MS}ms linear forwards`, animationPlayState: paused ? "paused" : "running" } : undefined}
-                    />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <div role="group" aria-label="Trip photos" className="mt-1 flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none]">
-            {slides.map((sl, i) => {
-              const on = i === active;
-              return (
-                <button
-                  key={sl.place}
-                  type="button"
-                  aria-label={`Show ${sl.place}`}
-                  aria-current={on}
-                  onClick={() => go(i)}
-                  className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-full ring-2 transition duration-500 ${on ? "ring-gold" : "opacity-70 ring-primary-foreground/25"}`}
-                >
-                  <img src={sl.thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pb-4 pt-6 sm:px-6 sm:pb-6 sm:pt-32 lg:px-8">
-        <div className="flex flex-col gap-8 max-sm:flex-1 sm:items-end lg:grid lg:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="min-w-0 max-w-3xl max-sm:flex max-sm:flex-1 max-sm:flex-col max-sm:justify-center">
-            <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-gold animate-in fade-in slide-in-from-left-4 duration-700 sm:text-xs sm:tracking-[0.25em]">
-              <span className="hidden h-px w-10 bg-gold sm:block" /> Mangalore Travel Cabs And Taxi Services
-            </p>
-            <h1 className="mt-4 font-display text-[2rem] font-extrabold leading-[1.05] tracking-tight sm:mt-5 sm:text-6xl animate-in fade-in slide-in-from-bottom-6 duration-1000 sm:text-6xl xl:text-7xl">
-              Your Ride Across <span className="bg-gradient-to-r from-gold via-amber-200 to-gold bg-clip-text text-transparent">Coastal Karnataka</span>
-            </h1>
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-primary-foreground/85 sm:mt-5 sm:text-lg animate-in fade-in slide-in-from-bottom-4 duration-1000 sm:text-lg">
-              Local taxis, airport transfers, outstation trips and temple tours — clean AC cars, local drivers, clear prices on WhatsApp.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-7 sm:gap-4">
-              <Link to="/packages" className="inline-flex items-center gap-2.5 rounded-full bg-gold px-6 py-3 text-sm font-bold text-gold-foreground shadow-float transition hover:scale-105 sm:px-7 sm:py-3.5 sm:text-base">
-                Explore Packages <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1.5 text-[11px] font-semibold text-primary-foreground/80 sm:mt-8 sm:gap-x-6 sm:gap-y-2 sm:text-sm">
-              {["24/7 Service", "Airport Transfers", "Local Drivers", "No Hidden Charges"].map((t) => (
-                <li key={t} className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-gold" />{t}</li>
-              ))}
-            </ul>
-          </div>
-
-          <div key={active} aria-live="polite" className="hidden w-72 rounded-3xl border border-white/15 bg-navy-deep/45 p-5 shadow-float backdrop-blur-xl animate-in fade-in zoom-in-95 duration-700 lg:block">
-            <div className="flex items-baseline justify-between">
-              <span className="font-display text-5xl font-extrabold text-gold">{String(active + 1).padStart(2, "0")}</span>
-              <span className="text-sm text-primary-foreground/60">/ {String(n).padStart(2, "0")}</span>
-            </div>
-            <p className="mt-3 flex items-center gap-1.5 text-xs uppercase tracking-widest text-primary-foreground/60"><MapPin className="h-3.5 w-3.5 text-gold" /> Now showing</p>
-            <p className="mt-1 font-display text-2xl font-bold">{s.place}</p>
-            <p className="text-sm text-primary-foreground/75">{s.sub}</p>
-            <a href="#contact" onClick={(e) => { e.preventDefault(); window.dispatchEvent(new CustomEvent("plan-trip", { detail: s.place })); document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }); }} className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-gold hover:underline">
-              Plan this trip <ArrowRight className="h-4 w-4" />
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <div className="mx-auto w-full max-w-7xl px-5 pb-[max(1rem,env(safe-area-inset-bottom))] max-sm:hidden sm:px-6 sm:pb-8 lg:px-8">
-        <ul ref={strip} role="tablist" aria-label="Choose trip" className="hidden gap-3 overflow-x-auto pb-2 [scrollbar-width:none] sm:flex sm:gap-4">
-          {slides.map((sl, i) => {
-            const on = i === active;
-            return (
-              <li key={sl.place} className="shrink-0">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={on}
-                  aria-label={`Show ${sl.place}`}
-                  onClick={() => go(i)}
-                  className={`group relative block h-24 overflow-hidden rounded-2xl text-left shadow-float transition-all duration-700 ease-out sm:h-28 ${on ? "w-44 ring-2 ring-gold sm:w-56" : "w-28 opacity-80 ring-1 ring-primary-foreground/30 hover:opacity-100 sm:w-36"}`}
-                >
-                  <img src={sl.thumb} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110" />
-                  <span className="absolute inset-0 bg-gradient-to-t from-navy-deep/90 via-navy-deep/20 to-transparent" />
-                  <span className="absolute inset-x-3 bottom-2.5 block truncate text-xs font-bold sm:text-sm">{sl.place}</span>
-                  {on && <span key={active} className="absolute inset-x-0 bottom-0 h-1 origin-left bg-gold" style={{ animation: `hero-progress ${SLIDE_MS}ms linear forwards`, animationPlayState: paused ? "paused" : "running" }} />}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <button className="coast-plan" onClick={plan}>Plan this trip</button>
       </div>
     </section>
   );
 }
-
 function Services() {
   return (
     <section id="services" className="relative scroll-mt-20 overflow-hidden bg-navy-deep py-16 text-primary-foreground sm:py-20">
@@ -502,3 +331,4 @@ function ContactForm() {
     </section>
   );
 }
+
