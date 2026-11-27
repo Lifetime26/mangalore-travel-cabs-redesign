@@ -372,3 +372,33 @@
   .float-soft { animation: soft-float 6s ease-in-out infinite; }
   .ring-pulse { animation: ring-pulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
 }
+:root {
+  --primary: oklch(.31 .05 183);
+  --navy-deep: oklch(.235 .04 185);
+  --navy-soft: oklch(.34 .054 180);
+  --secondary: oklch(.965 .014 154);
+  --muted: oklch(.967 .012 157);
+  --muted-foreground: oklch(.44 .024 177);
+  --gold: oklch(.83 .133 82);
+}
+header { background: var(--navy-deep); }
+h1, h2, h3.font-display { font-family: Georgia, serif; letter-spacing: -.025em; }
+.coast-hero { max-width: 82rem; margin: auto; padding: 8rem 2rem 4rem; display:grid; grid-template-columns: 1fr 1fr; gap:clamp(2rem,5vw,5rem); align-items:center; }
+.coast-label { color:var(--primary); font-weight:750; font-size:.85rem; letter-spacing:.1em; text-transform:uppercase; }
+.coast-intro h1 { font-size:clamp(3rem,5.5vw,5.5rem); line-height:1.01; margin:1.15rem 0; color:var(--primary); }
+.coast-intro em { display:block; font-weight:normal; }
+.coast-intro > p:not(.coast-label) { max-width:36rem; font-size:1.1rem; line-height:1.7; color:var(--muted-foreground); }
+.coast-actions,.coast-intro ul { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:1.5rem; }
+.coast-actions a { display:inline-flex; align-items:center; gap:.6rem; padding:.85rem 1.2rem; border:1px solid var(--primary); border-radius:.55rem; color:var(--primary); font-weight:700; }
+.coast-actions a:first-child { background:var(--primary); color:white; }
+.coast-intro ul { border-top:1px solid var(--border); padding-top:1rem; font-size:.875rem; color:var(--primary); }
+.coast-intro li::before { content:"✓"; margin-right:.3rem; }
+.coast-gallery { position:relative; border-radius:1.25rem; overflow:hidden; background:var(--navy-deep); color:white; }
+.coast-gallery img { width:100%; aspect-ratio:1.45; object-fit:cover; }
+.coast-caption { display:flex; align-items:center; justify-content:space-between; padding:1rem 1.25rem; }
+.coast-caption h2 { font-size:1.85rem; line-height:1.2; }
+.coast-caption small { color:var(--gold); }
+.coast-caption button { border:1px solid currentColor; border-radius:50%; width:44px; height:44px; font-size:1.6rem; margin-left:.25rem; }
+.coast-plan { position:absolute; top:1rem; right:1rem; background:white; color:var(--primary); padding:.65rem 1rem; border-radius:.5rem; font-weight:bold; }
+:focus-visible { outline:3px solid currentColor; outline-offset:3px; }
+@media(max-width:780px) { .coast-hero { grid-template-columns:1fr; padding:6.3rem 1rem 2rem; gap:1.5rem; } .coast-gallery img { aspect-ratio:1.9; } }
