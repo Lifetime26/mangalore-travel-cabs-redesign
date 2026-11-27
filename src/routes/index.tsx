@@ -72,9 +72,9 @@ function Index() {
   return (
     <SiteLayout>
       <Hero />
+      <Packages />
       <Services />
       <Fleet />
-      <Packages />
       <About />
       <Reviews />
       <ContactForm />
@@ -105,35 +105,19 @@ const wrap = (i: number, n: number) => ((i % n) + n) % n;
 function Hero() {
   const [active, setActive] = useState(0);
   const s = slides[active];
-  const change = (step: number) => setActive(i => wrap(i + step, slides.length));
-  const plan = () => {
-    window.dispatchEvent(new CustomEvent("plan-trip", { detail: s.place }));
-    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
-  };
-  return (
-    <section id="home" className="coast-hero">
-      <div className="coast-intro">
-        <p className="coast-label">{BRAND}</p>
-        <h1>Your Ride Across <em>Coastal Karnataka</em></h1>
-        <p>Local taxis, airport transfers, outstation trips and temple tours — clean AC cars, local drivers, clear prices on WhatsApp.</p>
-        <div className="coast-actions">
-          <a href={wa(`Hi ${BRAND}, I'd like to book a cab.`)} {...ext}><MessageCircle size={18}/> Book a Cab</a>
-          <Link to="/packages">Explore Packages</Link>
-        </div>
-        <ul>{["24/7 Service", "Airport Transfers", "Local Drivers", "No Hidden Charges"].map(t => <li key={t}>{t}</li>)}</ul>
-      </div>
-      <div className="coast-gallery">
-        <picture><source media="(max-width: 640px)" srcSet={s.imgMobile || s.img}/><img src={s.img} alt={s.place} fetchPriority="high"/></picture>
-        <div className="coast-caption">
-          <div><small>Now showing · {active + 1} / {slides.length}</small><h2>{s.place}</h2><span>{s.sub}</span></div>
-          <div><button onClick={() => change(-1)} aria-label="Previous destination">‹</button><button onClick={() => change(1)} aria-label="Next destination">›</button></div>
-        </div>
-        <button className="coast-plan" onClick={plan}>Plan this trip</button>
-      </div>
-    </section>
-  );
-}
-function Services() {
+  return <section id="home" className="atlas-home">
+    <div className="atlas-copy"><p className="atlas-overline">{BRAND}</p>
+    <h1>Your Ride Across <em>Coastal Karnataka</em></h1>
+    <p>Local taxis, airport transfers, outstation trips and temple tours — clean AC cars, local drivers, clear prices on WhatsApp.</p>
+    <div className="atlas-links"><Link to="/packages">Explore Packages <ArrowRight size={17}/></Link><a href={callLink}><Phone size={16}/> Call now</a></div></div>
+    <div className="atlas-story">
+      <figure key={s.place}><img src={s.img} alt={s.place} fetchPriority="high"/><figcaption><small>{s.sub}</small><strong>{s.place}</strong></figcaption>
+      <a href="#contact" onClick={() => window.dispatchEvent(new CustomEvent("plan-trip",{detail:s.place}))}>Plan this trip <ArrowRight size={14}/></a></figure>
+      <div className="atlas-film" aria-label="Choose a destination">{slides.map((slide,i) => <button key={slide.place} aria-pressed={i===active} onClick={() => setActive(i)}><img src={slide.thumb} alt="" loading="lazy"/><span>{slide.place}</span></button>)}</div>
+    </div>
+    <ul className="atlas-facts">{["24/7 Service","Airport Transfers","Local Drivers","No Hidden Charges"].map(t=><li key={t}>{t}</li>)}</ul>
+  </section>;
+}function Services() {
   return (
     <section id="services" className="relative scroll-mt-20 overflow-hidden bg-navy-deep py-16 text-primary-foreground sm:py-20">
       <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-gold/10 blur-3xl" />
@@ -331,4 +315,5 @@ function ContactForm() {
     </section>
   );
 }
+
 
